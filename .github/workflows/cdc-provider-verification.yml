@@ -1,0 +1,41 @@
+name: CDC Provider Verification
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  provider-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository_owner }}/fedex-supply-consumer
+          path: fedex-supply-consumer
+      - uses: actions/checkout@v6
+        with:
+          repository: pravi976/consumer-driven-contract-testing
+          path: consumer-driven-contract-testing
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - working-directory: fedex-supply-consumer
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean test --stacktrace
+      - env:
+          PACT_FOLDER: ${{ github.workspace }}/fedex-supply-consumer/build/pacts
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean test --stacktrace
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: fedex-network-provider-test-reports
+          path: build/reports/tests/**
+          if-no-files-found: warn

@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { mavenCentral() }
+}
+
+rootProject.name = 'fedex-network-provider'
+
+def cdcFramework = file('../consumer-driven-contract-testing')
+if (!cdcFramework.exists()) {
+    cdcFramework = file('consumer-driven-contract-testing')
+}
+includeBuild(cdcFramework)
